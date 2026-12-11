@@ -114,6 +114,8 @@ def backdrop(pen):
     pen.rect(908, 40, 984, 984, DOOR_GLOW, width=8)
     pen.rect(940, 40, 984, 984, (255, 214, 120), outline=None)
     pen.line([(958, 430), (958, 610)], fill=(150, 104, 52), width=14)
+    pen.poly([(908, 852), (908, 984), (706, 984)], (252, 236, 180),
+             outline=None)          # warm spill: the way out
     # shelves
     for y in (372,):
         pen.rect(72, y, 884, y + 20, SHELF, width=6, radius=8)
@@ -214,17 +216,16 @@ def milk_guard(pen):
     # arms behind body: left thrown up, right pointing at the escapee
     pen.line([(158, 660), (104, 566)], width=15)
     pen.circle(100, 556, 17, WHITE, width=5)
-    pen.line([(306, 676), (398, 622)], width=15)
-    pen.circle(404, 618, 16, WHITE, width=5)
-    pen.line([(404, 618), (440, 606)], width=10)              # pointing finger
     # carton body + gable roof
     pen.rect(146, 566, 322, 856, WHITE, width=7, radius=14)
     pen.poly([(146, 566), (234, 472), (322, 566)], MILK_BLUE, width=7)
     pen.line([(234, 472), (234, 566)], width=6)
     pen.rect(146, 566, 322, 612, MILK_BLUE, outline=None)
     pen.line([(146, 612), (322, 612)], width=6)
-    pen.ellipse(196, 762, 272, 838, (214, 234, 250), width=5)  # label
-    pen.circle(234, 800, 17, MILK_BLUE, outline=None)
+    pen.ellipse(168, 776, 224, 820, (196, 222, 246), outline=None)  # spots
+    pen.ellipse(248, 806, 300, 846, (196, 222, 246), outline=None)
+    pen.poly([(234, 766), (218, 798), (250, 798)], MILK_BLUE, width=4)
+    pen.circle(234, 798, 16, MILK_BLUE, width=4)               # milk drop
     # guard badge
     pen.circle(292, 726, 20, (255, 196, 44), width=5)
     pen.circle(292, 726, 8, (255, 232, 150), outline=None)
@@ -241,7 +242,8 @@ def cake_escapee(pen):
     """The slice itself: backpack, tiptoe legs, guilty look back."""
     # crumb trail back to the plate it escaped from
     for x, y, r in ((392, 878, 7), (428, 890, 6), (466, 880, 7),
-                    (502, 892, 5)):
+                    (502, 892, 5), (786, 888, 6), (834, 876, 7),
+                    (874, 890, 6)):
         pen.circle(x, y, r, SPONGE, width=3)
     pen.ellipse(318, 856, 452, 892, WHITE, width=6)            # empty plate
     pen.ellipse(344, 864, 426, 884, (214, 234, 250), outline=None)
@@ -296,7 +298,7 @@ def cake_escapee(pen):
     pen.circle(722, 650, 14, CREAM, width=5)
 
     # guilty face looking back at the guard
-    pen.eyes(596, 648, 30, 19, look=(-8, -2), brow=-7)
+    pen.eyes(596, 648, 30, 19, look=(-8, -2), brow=8)
     pts = [(566 + i * 12, 706 + (7 if i % 2 else -7)) for i in range(6)]
     pen.line(pts, width=6)                                     # grimace
     pen.ellipse(532, 676, 560, 696, (250, 170, 170), outline=None)
@@ -306,6 +308,13 @@ def cake_escapee(pen):
         pen.poly([(x, y - 22), (x - 13, y + 8), (x + 13, y + 8)],
                  (120, 200, 245), width=4)
         pen.circle(x, y + 8, 13, (120, 200, 245), width=4)
+
+
+def milk_pointing_arm(pen):
+    """Drawn last so the guard's pointing hand clears the backpack."""
+    pen.line([(310, 664), (372, 566)], width=15)
+    pen.circle(378, 560, 16, WHITE, width=5)
+    pen.line([(378, 560), (420, 543)], width=10)              # pointing finger
 
 
 def cold_mist(img):
@@ -328,6 +337,7 @@ def render():
     fridge_light(pen)
     milk_guard(pen)
     cake_escapee(pen)
+    milk_pointing_arm(pen)
     img = cold_mist(img)
     return img.convert("RGB").resize((W, H), Image.LANCZOS)
 
